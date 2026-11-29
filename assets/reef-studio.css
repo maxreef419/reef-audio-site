@@ -485,3 +485,5 @@ html:has(header.floating-nav){scroll-padding-top:78px}
  .site-menu .menu-top{height:54px}
  .site-menu .menu-links,.site-menu .menu-bottom{padding-top:20px;justify-content:flex-start}
 }
+
+.site-menu .menu-links a,.site-menu .menu-bottom>span{text-transform:lowercase}
