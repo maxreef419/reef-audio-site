@@ -9,7 +9,19 @@
   const visible = new Set();
   let desired = new Set();
   const blocked = () => reduced.matches || document.hidden || dialogs.some(dialog => dialog.open);
+  function fallback(record, active) {
+    const image = record.card.querySelector('img');
+    if (!image) return;
+    if (active && !image.dataset.still) {
+      image.dataset.still = image.getAttribute('src');
+      image.src = record.video.dataset.fallback;
+    } else if (!active && image.dataset.still) {
+      image.src = image.dataset.still;
+      delete image.dataset.still;
+    }
+  }
   function pause(record) {
+    fallback(record, false);
     if (record.pending || !record.video.paused) {
       record.epoch++;
       record.pending = null;
@@ -22,10 +34,10 @@
     if (record.pending) return;
     if (!video.paused) { video.classList.add('playing'); return; }
     const epoch = ++record.epoch;
-    if (!video.src) video.src = video.dataset.src;
+    video.defaultMuted = true;
     video.muted = true;
     let result;
-    try { result = video.play(); } catch { return; }
+    try { result = video.play(); } catch { fallback(record, true); return; }
     record.pending = Promise.resolve(result);
     record.pending.then(() => {
       if (record.epoch !== epoch) {
@@ -39,37 +51,13 @@
       if (record.epoch !== epoch) return;
       record.pending = null;
       video.classList.remove('playing');
+      if (!blocked() && desired.has(record)) fallback(record, true);
     });
   }
   function sync() {
-    syncRemote();
     if (blocked()) { desired.clear(); records.forEach(pause); return; }
     desired = new Set(visible);
     records.forEach(record => desired.has(record) ? play(record) : pause(record));
-  }
-  const remote = [...document.querySelectorAll('.remote-preview')];
-  const nearby = new Set();
-  function syncRemote() {
-    for (const slot of remote) {
-      if (blocked() || !nearby.has(slot)) { if (slot.firstChild) slot.replaceChildren(); continue; }
-      if (slot.firstChild) continue;
-      const frame = document.createElement('iframe');
-      frame.tabIndex = -1;
-      frame.title = 'Film preview';
-      frame.allow = 'autoplay';
-      frame.src = 'https://player.vimeo.com/video/' + slot.dataset.vimeo + '?background=1&autoplay=1&loop=1&muted=1&playsinline=1';
-      slot.append(frame);
-    }
-  }
-  if (remote.length) {
-    const remoteObserver = new IntersectionObserver(entries => {
-      for (const entry of entries) {
-        if (entry.isIntersecting) nearby.add(entry.target);
-        else nearby.delete(entry.target);
-      }
-      syncRemote();
-    });
-    remote.forEach(slot => remoteObserver.observe(slot));
   }
   const observer = new IntersectionObserver(entries => {
     entries.forEach(entry => {
@@ -82,7 +70,15 @@
   }, { threshold: 0 });
   records.forEach(record => {
     observer.observe(record.card);
-    record.video.addEventListener('error', () => pause(record));
+    record.video.addEventListener('playing', () => {
+      if (!blocked() && desired.has(record)) {
+        record.video.classList.add('playing');
+        fallback(record, false);
+      } else pause(record);
+    });
+    record.video.addEventListener('error', () => {
+      if (!blocked() && desired.has(record)) fallback(record, true);
+    });
   });
   document.addEventListener('visibilitychange', sync);
   reduced.addEventListener('change', sync);

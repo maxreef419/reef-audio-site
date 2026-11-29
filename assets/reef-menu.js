@@ -41,3 +41,19 @@
   });
   document.documentElement.classList.add('menu-ready');
 })();
+
+(() => {
+  const header = document.querySelector('header');
+  const anchor = document.createComment('header');
+  header.before(anchor);
+  function positionHeader() {
+    const floating = scrollY > 32;
+    if (floating === header.classList.contains('floating-nav')) return;
+    header.classList.toggle('floating-nav', floating);
+    if (floating) document.body.prepend(header);
+    else anchor.after(header);
+  }
+  addEventListener('scroll', positionHeader, {passive:true});
+  addEventListener('pageshow', positionHeader);
+  positionHeader();
+})();

@@ -460,3 +460,6 @@ html[data-motion="focus"] .project.reveal-in>a{animation:film-focus 1.4s var(--e
 .filtered-work .film-spread:not([hidden]){display:contents}
 .filtered-work .films .project{grid-area:auto;height:auto}
 .filtered-work .films .project>a{height:auto;aspect-ratio:16/9}
+header.floating-nav{position:fixed;inset:0 0 auto;z-index:50;align-items:center;padding:calc(8px + env(safe-area-inset-top)) var(--pad) 8px;background:linear-gradient(to bottom,rgba(12,12,12,.56),rgba(12,12,12,.26) 60%,transparent);pointer-events:none}
+header.floating-nav :is(a,button){pointer-events:auto}
+html:has(header.floating-nav){scroll-padding-top:78px}
