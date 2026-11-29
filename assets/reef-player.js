@@ -24,11 +24,19 @@
     const role = dialog.querySelector('#viewer-role');
     role.textContent = credit;
     role.hidden = !credit;
-    const frame = document.createElement('iframe');
+    const local = link.dataset.local;
+    const frame = document.createElement(local ? 'video' : 'iframe');
+    if (local) {
+      frame.controls = true;
+      frame.autoplay = true;
+      frame.playsInline = true;
+      frame.src = link.href;
+    } else {
     frame.title = client + ' — ' + campaign;
     frame.src = 'https://player.vimeo.com/video/' + link.dataset.film + '?autoplay=1&title=0&byline=0&portrait=0&dnt=1';
     frame.allow = 'autoplay; fullscreen; picture-in-picture';
     frame.allowFullscreen = true;
+    }
     screen.replaceChildren(frame);
     document.querySelectorAll('.film-preview').forEach(video => video.pause());
     previousOverflow = document.body.style.overflow;
