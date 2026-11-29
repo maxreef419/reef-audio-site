@@ -80,6 +80,15 @@
       if (!blocked() && desired.has(record)) fallback(record, true);
     });
   });
+  // A real gesture can unlock inline playback after the initial autoplay refusal.
+  function retryVisible() {
+    if (blocked()) return;
+    for (const record of visible) {
+      if (record.video.paused) play(record);
+    }
+  }
+  document.addEventListener('touchend', retryVisible, {passive:true});
+  document.addEventListener('keydown', retryVisible);
   document.addEventListener('visibilitychange', sync);
   reduced.addEventListener('change', sync);
   dialogs.forEach(dialog => dialog.addEventListener('close', sync));
