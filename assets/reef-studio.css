@@ -508,9 +508,8 @@ html:has(header.floating-nav){scroll-padding-top:78px}
   }
 }
 
-@media (min-width: 901px) {
+@media (min-width: 901px), (hover: hover) and (pointer: fine) {
   #work.film-head > a {
-    align-items: center;
     gap: 10px;
     font: 500 15px / 1.25 var(--font);
   }
