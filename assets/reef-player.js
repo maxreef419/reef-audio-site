@@ -32,10 +32,19 @@
       frame.playsInline = true;
       frame.src = link.href;
     } else {
-    frame.title = client + ' — ' + campaign;
-    frame.src = 'https://player.vimeo.com/video/' + link.dataset.film + '?autoplay=1&title=0&byline=0&portrait=0&dnt=1';
-    frame.allow = 'autoplay; fullscreen; picture-in-picture';
-    frame.allowFullscreen = true;
+      const privacyHash = new URL(link.href).pathname.match(/^\/\d+\/([a-z0-9]+)\/?$/i)?.[1];
+      const params = new URLSearchParams({
+        ...(privacyHash ? { h: privacyHash } : {}),
+        autoplay: '1',
+        title: '0',
+        byline: '0',
+        portrait: '0',
+        dnt: '1'
+      });
+      frame.title = `${client} — ${campaign}`;
+      frame.src = `https://player.vimeo.com/video/${link.dataset.film}?${params}`;
+      frame.allow = 'autoplay; fullscreen; picture-in-picture';
+      frame.allowFullscreen = true;
     }
     screen.replaceChildren(frame);
     document.querySelectorAll('.film-preview').forEach(video => video.pause());
