@@ -15,6 +15,7 @@
     if (dialog.open) return;
     origin = link;
     keyboardReturn = event.detail === 0;
+    dialog.classList.toggle('pointer-open', !keyboardReturn);
     link.classList.toggle('pointer-return', !keyboardReturn);
     const client = link.querySelector('h3').textContent;
     const campaign = link.querySelector('.caption p').textContent;
@@ -65,6 +66,9 @@
   document.addEventListener('keydown', event => {
     if (!['Tab', 'Escape', 'ArrowDown', 'ArrowUp', 'ArrowLeft', 'ArrowRight'].includes(event.key)) return;
     links.forEach(link => link.classList.remove('pointer-return'));
-    if (dialog.open) keyboardReturn = true;
+    if (dialog.open) {
+      keyboardReturn = true;
+      dialog.classList.remove('pointer-open');
+    }
   }, true);
 })();
