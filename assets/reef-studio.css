@@ -153,8 +153,8 @@ html[data-motion="focus"] .project.reveal-in>a{animation:film-focus 1.4s var(--e
 .viewer-screen{position:absolute;inset:0;width:100%;height:100%}
 .viewer-screen iframe{display:block;width:100%;height:100%;border:0}
 .viewer-top{position:absolute;top:max(14px,env(safe-area-inset-top));right:max(14px,env(safe-area-inset-right));z-index:2}
-.viewer-close{display:grid;place-items:center;width:48px;height:48px;padding:10px;border:1px solid currentColor;border-radius:50%;background:rgba(0,0,0,.58);color:#fff;filter:drop-shadow(0 1px 2px #000)}
-.viewer-close svg{width:28px;height:28px}
+.viewer-close{display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:transparent;color:var(--blue)}
+.viewer-close svg{width:24px;height:24px;stroke-width:1.75;filter:drop-shadow(0 1px 2px #000c)}
 .viewer-bottom{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .project>a:focus-visible{outline:2px solid var(--fg);outline-offset:-4px}
 .project>a.pointer-return:focus{outline:none}
@@ -352,7 +352,7 @@ html[data-motion="focus"] .project.reveal-in>a{animation:film-focus 1.4s var(--e
  .site-footer .footer-copyright{padding:0}
 }
 .hero-line{display:block}
-@media(max-width:600px),(max-width:1000px) and (orientation:landscape) and (max-height:550px){
+@media(max-width:600px),(max-width:1000px) and (orientation:landscape) and (max-height:550px),(hover:none) and (pointer:coarse){
  html:is(.reveal-pending,.reveal-ready) .project>a{animation:none!important;clip-path:none!important;transform:none!important;filter:none!important;opacity:1!important}
  .film-info .roles span,.site-menu[open]{animation:none}
  .footer-copy .type-line-inner,.footer-copy .email,.footer-copy>p{opacity:1;transform:none}
@@ -413,7 +413,8 @@ html[data-motion="focus"] .project.reveal-in>a{animation:film-focus 1.4s var(--e
 }
 
 @media (prefers-reduced-motion: no-preference) and (max-width: 600px),
-       (prefers-reduced-motion: no-preference) and (max-width: 1000px) and (orientation: landscape) and (max-height: 550px) {
+       (prefers-reduced-motion: no-preference) and (max-width: 1000px) and (orientation: landscape) and (max-height: 550px),
+       (prefers-reduced-motion: no-preference) and (hover: none) and (pointer: coarse) {
   /* Clip the media so the whole link remains tappable during the reveal. */
   html:is(.reveal-pending, .reveal-ready) .project:not(.reveal-in) .film-media {
     clip-path: inset(100% 0 0 0 round var(--film-radius));
@@ -493,7 +494,7 @@ header.floating-nav{position:fixed;inset:0 0 auto;z-index:50;align-items:center;
 header.floating-nav :is(a,button){pointer-events:auto}
 html:has(header.floating-nav){scroll-padding-top:78px}
 
-.viewer-close:focus-visible{outline:none;box-shadow:0 0 0 3px #000,0 0 0 5px #fff}
+.viewer-close:focus-visible{outline:1px solid currentColor;outline-offset:-2px}
 .viewer-screen video{width:100%;height:100%;object-fit:contain}
 .archive-intro .collection-description{max-width:54ch;margin:1em 0 0;line-height:1.45}
 
@@ -518,13 +519,13 @@ html:has(header.floating-nav){scroll-padding-top:78px}
 .site-menu .menu-links a,.site-menu .menu-bottom>span{text-transform:lowercase}
 
 /* Selected work */
-@media (max-width: 600px), (max-width: 1000px) and (orientation: landscape) and (max-height: 550px) {
-  .films--selected .film-info h3 {
+@media (max-width: 600px), (max-width: 1000px) and (orientation: landscape) and (max-height: 550px), (hover: none) and (pointer: coarse) {
+  .project .film-info h3 {
     font: 400 var(--type-tag) / 1.25 var(--font);
     letter-spacing: -.012em;
   }
 
-  .films--selected .film-info .roles {
+  .project .film-info .roles {
     display: none;
   }
 }
