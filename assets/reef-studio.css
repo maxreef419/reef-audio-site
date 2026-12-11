@@ -486,7 +486,18 @@ html:has(header.floating-nav){scroll-padding-top:78px}
 
 .site-menu .menu-links a,.site-menu .menu-bottom>span{text-transform:lowercase}
 
-/* Desktop selected work */
+/* Selected work */
+@media (max-width: 600px), (max-width: 1000px) and (orientation: landscape) and (max-height: 550px) {
+  .films--selected .film-info h3 {
+    font: 400 var(--type-tag) / 1.25 var(--font);
+    letter-spacing: -.012em;
+  }
+
+  .films--selected .film-info .roles {
+    display: none;
+  }
+}
+
 @media (min-width: 901px) {
   .films--selected .spread-dialogue {
     grid-template-columns: repeat(2, minmax(0, 1fr));
