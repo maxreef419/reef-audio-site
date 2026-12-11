@@ -83,7 +83,7 @@ header{position:absolute;inset:0 0 auto;display:flex;align-items:center;justify-
 }
 /* The same bottom-up mask governs films and their titles, with one bounded cascade. */
 html:is(.reveal-pending,.reveal-ready) .project:not(.reveal-in)>a{clip-path:inset(100% 0 0 0)}
-.project.reveal-in>a{animation:film-curtain 1.65s var(--ease) both}
+.project.reveal-in>a{animation:film-curtain 1.65s var(--ease) var(--film-entry-delay,0ms) both}
 .project.reveal-in .caption{animation:none}
 .caption-title-mask{overflow:clip;padding-bottom:.08em;margin-bottom:-.08em}
 .caption-credit-mask{overflow:clip;display:flow-root}
@@ -504,13 +504,13 @@ html:has(header.floating-nav){scroll-padding-top:78px}
     display: block;
     opacity: 0;
     pointer-events: none;
-    transition: opacity 240ms cubic-bezier(.22, .61, .36, 1);
+    transition: opacity 300ms ease;
   }
 
   .films--selected .film-link .caption {
     color: #fff;
-    transform: translateY(5px);
-    transition: opacity 240ms cubic-bezier(.22, .61, .36, 1), transform 300ms cubic-bezier(.22, .61, .36, 1);
+    transform: translateY(7px);
+    transition: opacity 300ms ease, transform 360ms ease;
   }
 
   .films--selected .film-link::after {
@@ -526,7 +526,8 @@ html:has(header.floating-nav){scroll-padding-top:78px}
   .films--selected .film-link:is(:hover, :focus-visible) .caption,
   .films--selected .film-link:is(:hover, :focus-visible)::after {
     opacity: 1;
-    transition-duration: 340ms;
+    transition-duration: 560ms;
+    transition-timing-function: cubic-bezier(.28, .16, .24, 1);
   }
 
   .films--selected .film-link:is(:hover, :focus-visible) .caption {
@@ -538,21 +539,4 @@ html:has(header.floating-nav){scroll-padding-top:78px}
   .films--selected .film-link .caption {
     transform: none;
   }
-}
-
-@media (min-width: 601px) and (prefers-reduced-motion: no-preference) {
-  html[data-motion="curtain"]:is(.reveal-pending, .reveal-ready) .films--selected .project:not(.reveal-in) > .film-link {
-    clip-path: none;
-    opacity: .24;
-    transform: translateY(12px);
-  }
-
-  html[data-motion="curtain"] .films--selected .project.reveal-in > .film-link {
-    animation: reef-film-arrival 640ms cubic-bezier(.22, .61, .36, 1) var(--film-entry-delay, 0ms) both;
-  }
-}
-
-@keyframes reef-film-arrival {
-  from { opacity: .24; transform: translateY(12px); }
-  to { opacity: 1; transform: translateY(0); }
 }

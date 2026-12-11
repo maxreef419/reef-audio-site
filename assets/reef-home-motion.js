@@ -42,7 +42,7 @@
 
   function reveal(cards) {
     cards.forEach((card, index) => {
-      card.style.setProperty('--film-entry-delay', `${Math.min(index, 3) * 55}ms`);
+      card.style.setProperty('--film-entry-delay', `${Math.min(index, 2) * 280}ms`);
       card.classList.add('reveal-in');
       observer?.unobserve(card);
     });
