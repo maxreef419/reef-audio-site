@@ -531,6 +531,9 @@ html:has(header.floating-nav){scroll-padding-top:78px}
   }
 
   .films--selected .film-link .caption-line {
+    font-size: var(--type-tag);
+    line-height: 1.25;
+    letter-spacing: -.012em;
     animation: none;
   }
 
