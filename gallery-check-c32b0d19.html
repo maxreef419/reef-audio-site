@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><title>REEF responsive check</title>
-<style>body{background:#eee;font:14px system-ui;margin:0}iframe{display:block;border:0}button{margin:4px}pre{margin:0}div{display:flex;align-items:flex-start;gap:12px}</style>
+<style>body{background:#eee;font:14px system-ui;margin:0}iframe{display:block;flex:none;border:0}button{margin:4px}pre{margin:0}div{display:flex;align-items:flex-start;gap:12px}</style>
 <button id="home">Selected work</button><button id="all">All work</button><button id="measure">Measure layouts</button><button id="phone">Portrait</button><button id="land">Landscape</button><button id="tablet">Tablet</button><button id="focuscard">First row</button>
 <div><iframe title="Gallery" width="440" height="850" allow="autoplay"></iframe><pre></pre></div>
 <script>
@@ -22,7 +22,7 @@ button('measure',async()=>{
  const cards=[...doc.querySelectorAll('#film-grid .film-link')].filter(a=>a.offsetWidth);
  const problems=new Set(),phone=w<601&&w<h,land=w<=1000&&h<=550&&w>h;
  const step=phone||land?20:24;
- const rows=new Map(),near=(a,b)=>Math.abs(a-b)<.1;
+ if(frame.contentWindow.innerWidth!==w)problems.add('size');const rows=new Map(),near=(a,b)=>Math.abs(a-b)<.1;
  for(const a of cards){
  const article=a.closest('article'),r=a.getBoundingClientRect(),v=a.querySelector('video').getBoundingClientRect();
  const t=a.querySelector('h3'),s=frame.contentWindow.getComputedStyle(t);
@@ -46,7 +46,7 @@ button('measure',async()=>{
  if(land&&((boxes[0].width>boxes[1].width)!==(n%2===0)||!near(boxes[0].height,boxes[1].width)))problems.add('alternate');
  }
  if(previous!=null){
- const gap=top-previous;if(firstGap==null)firstGap=gap;
+ const gap=top-previous;if(firstGap==null)firstGap=frame.contentWindow.getComputedStyle(doc.querySelector('#film-grid')).rowGap;
  if(Math.abs(gap-step)>1)problems.add('row');
  }
  previous=top+Math.max(...links.map(a=>a.closest('article').offsetHeight));n++;
