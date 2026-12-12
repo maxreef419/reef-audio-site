@@ -439,8 +439,13 @@ html[data-motion="focus"] .project.reveal-in>a{animation:film-focus 1.4s var(--e
 @media (prefers-reduced-motion: no-preference) and (max-width: 600px),
        (prefers-reduced-motion: no-preference) and (max-width: 1000px) and (orientation: landscape) and (max-height: 550px),
        (prefers-reduced-motion: no-preference) and (hover: none) and (pointer: coarse) {
-  /* Keep the square frame stable while scrolling on touch devices. */
-  .project .film-media { clip-path:none; animation:none }
+  /* Reveal poster and loop together, leaving the full link tappable. */
+  html:is(.reveal-pending,.reveal-ready) .project:not(.reveal-in) .film-media {
+    clip-path: inset(100% 0 0 0 round var(--film-radius));
+  }
+  .project.reveal-in:not(.reveal-immediate) .film-media {
+    animation: film-curtain .85s var(--ease) var(--film-entry-delay,0ms) backwards;
+  }
 
   html.entry-enabled .project:not(:has(.film-media)) {
     transition: opacity 1.05s var(--ease), transform 1.05s var(--ease);
