@@ -570,6 +570,9 @@ html:has(header.floating-nav){scroll-padding-top:78px}
   align-content: center;
   padding-top: clamp(120px, 13svh, 150px);
   row-gap: clamp(32px, 3.5vw, 56px);
+  background-image: linear-gradient(168deg,
+    rgb(0 174 239 / 14%), transparent 45%,
+    rgb(0 179 178 / 6%) 74%, rgb(129 193 71 / 17%));
 }
 .studio--standalone h1 {
   max-width: 13ch;
