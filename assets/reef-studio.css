@@ -493,8 +493,7 @@ html[data-motion="focus"] .project.reveal-in>a{animation:film-focus 1.4s var(--e
   --gap: clamp(8px, 1.15vw, 14px);
   container-type: inline-size;
 }
-.film-spread .film-info { padding: 8px 0 6px; }
-.film-spread .film-info h3 { font-size: clamp(15px, 2vw, 19px); }
+.film-spread .film-info { padding: 1px 0 6px; }
 @media (min-width: 601px), (min-width: 540px) and (orientation: landscape) {
   .work-section .films:is(.films--selected,.films--archive) {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -518,6 +517,36 @@ html[data-motion="focus"] .project.reveal-in>a{animation:film-focus 1.4s var(--e
     }
     .work-section:not(.filtered-work) .film-spread .film-link {
       height: var(--frame);
+      aspect-ratio: auto;
+    }
+  }
+}
+/* Each two-row phone composition fills a 3 x 3 square including its gutters.
+   Use the wider source on the long side, even when the pair flips direction. */
+@media (orientation: landscape) and (min-width: 540px) and (max-width: 1000px) and (max-height: 550px) {
+  @supports (width: 1cqw) {
+    .work-section:not(.filtered-work) .film-spread:nth-child(odd) {
+      --frame: var(--unit);
+    }
+    .work-section:not(.filtered-work) .film-spread:nth-child(even) {
+      --frame: calc(2 * var(--unit) + var(--gap));
+    }
+    .work-section:not(.filtered-work) .film-spread:nth-child(odd) .project[data-width="2"],
+    .work-section:not(.filtered-work) .film-spread:nth-child(even) .project[data-width="1"] {
+      order: -1;
+    }
+
+    /* Filtering can split a spread. Place the new pairs in one common grid. */
+    .work-section.filtered-work .films:is(.films--selected,.films--archive) {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .filtered-work .film-spread .project {
+      order: var(--pair-order);
+      grid-column: span var(--pair-width);
+      --unit: calc((100cqw - 2 * var(--gap)) / 3);
+    }
+    .filtered-work .film-spread .film-link {
+      height: calc(var(--pair-height) * (var(--unit) + var(--gap)) - var(--gap));
       aspect-ratio: auto;
     }
   }
@@ -640,7 +669,8 @@ html:has(header.floating-nav){scroll-padding-top:78px}
 
 /* Selected work */
 @media (max-width: 600px), (max-width: 1000px) and (orientation: landscape) and (max-height: 550px), (hover: none) and (pointer: coarse) {
-  .project .film-info .roles {
+  .project .film-info .roles,
+  .film-spread .film-info {
     display: none;
   }
 }
@@ -652,54 +682,53 @@ html:has(header.floating-nav){scroll-padding-top:78px}
   }
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .films--selected .film-info,
-  .films--selected .caption-credit-mask {
-    display: none;
-  }
-
-  .films--selected .film-link .caption,
-  .films--selected .film-link::after {
-    display: block;
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity 300ms ease;
-  }
-
-  .films--selected .film-link .caption {
-    color: #fff;
-    transform: translateY(7px);
-    transition: opacity 300ms ease, transform 360ms ease;
-  }
-
-  .films--selected .film-link::after {
-    inset: 20% 0 0;
-    z-index: 1;
-    background: linear-gradient(transparent, rgb(0 0 0 / 82%));
-  }
-
-  .films--selected .film-link .caption-line {
-    font-size: var(--type-brand);
-    line-height: 1.2;
-    letter-spacing: -.015em;
-    animation: none;
-  }
-
-  .films--selected .film-link:is(:hover, :focus-visible) .caption,
-  .films--selected .film-link:is(:hover, :focus-visible)::after {
-    opacity: 1;
-    transition-duration: 560ms;
-    transition-timing-function: cubic-bezier(.28, .16, .24, 1);
-  }
-
-  .films--selected .film-link:is(:hover, :focus-visible) .caption {
-    transform: translateY(0);
+/* The caption shares the video mask so both arrive together, even on touch. */
+.film-spread .caption-credit-mask,
+.films--selected .film-info {
+  display: none;
+}
+.film-spread .film-link:hover {
+  text-decoration: none;
+}
+.film-spread .film-link .caption {
+  display: block;
+  inset: auto 0 0;
+  padding: 3em clamp(16px, 3.8vw, 24px) clamp(15px, 3.6vw, 22px);
+  color: #fff;
+  background: linear-gradient(transparent, rgb(0 0 0 / 14%) 22%, rgb(0 0 0 / 58%) 46%, rgb(0 0 0 / 72%));
+  font-size: clamp(16px, 4.1vw, 18px);
+  pointer-events: none;
+}
+.film-spread .film-link .caption-line {
+  animation: none;
+  font-size: inherit;
+  line-height: 1.2;
+  letter-spacing: -.015em;
+  overflow-wrap: anywhere;
+}
+@media (orientation: landscape) and (max-width: 1000px) and (max-height: 550px) {
+  .film-spread .film-link .caption {
+    padding: 3em 16px 14px;
+    font-size: 16px;
   }
 }
-
-@media (prefers-reduced-motion: reduce) {
-  .films--selected .film-link .caption {
-    transform: none;
+@media (min-width: 601px) and (hover: hover) and (pointer: fine) {
+  .film-spread .film-link .caption {
+    font-size: var(--type-brand);
+    opacity: 0;
+    transition: opacity 240ms ease;
+  }
+  .film-spread .film-link:is(:hover, :focus-visible) .caption {
+    opacity: 1;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .film-spread .film-link .caption-title-mask {
+      transform: translateY(6px);
+      transition: transform 320ms var(--ease);
+    }
+    .film-spread .film-link:is(:hover, :focus-visible) .caption-title-mask {
+      transform: translateY(0);
+    }
   }
 }
 
