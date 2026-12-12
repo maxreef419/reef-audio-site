@@ -26,7 +26,7 @@
         wheelScroll ??= new Lenis({
           autoRaf: true,
           lerp: 0.083,
-          prevent: element => element.matches('dialog, .clients-marquee')
+          prevent: element => element.matches('dialog')
         });
       }
       addEventListener('scroll', scheduleParallax, { passive: true });
