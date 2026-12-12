@@ -262,7 +262,7 @@ html[data-motion="focus"] .project.reveal-in>a{animation:film-focus 1.4s var(--e
 .menu-social-instagram svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 
 :root{--bg:#2e2e2e;--gap:14px}
-.hero{height:calc(100svh - 78px);min-height:320px;max-height:none}
+.hero{height:100svh;min-height:0;max-height:none}
 .hero-copy{display:block;bottom:22%;left:var(--pad)}
 .hero-copy>h1{font-family:var(--font);font-weight:400;line-height:1.04;letter-spacing:-.043em;color:white}
 .hero header .brief,.nav .brief{display:inline-flex;background:transparent;border:1px solid #00aeef;border-radius:999px;padding:10px 18px;color:white}
@@ -283,7 +283,7 @@ html[data-motion="focus"] .project.reveal-in>a{animation:film-focus 1.4s var(--e
 .hero .menu-trigger{position:absolute;left:50%;transform:translateX(-50%)}
 .hero-copy{bottom:clamp(96px,23svh,220px)}
 .hero-copy>h1,.film-head h2{font-size:27px}
-.film-head{padding:17px var(--pad)}
+.film-head{padding:28px var(--pad) 18px}
 .hero header .brief{font-size:13px}
 }
 .hero-description{max-width:36ch;margin:18px 0 0;color:white;font:400 clamp(15px,1.3vw,20px)/1.35 var(--font)}
@@ -568,7 +568,8 @@ html:has(header.floating-nav){scroll-padding-top:78px}
   position: relative;
   min-height: 100svh;
   align-content: center;
-  padding-top: clamp(120px, 17vh, 180px);
+  padding-top: clamp(120px, 13svh, 150px);
+  row-gap: clamp(32px, 3.5vw, 56px);
 }
 .studio--standalone h1 {
   max-width: 13ch;
@@ -590,6 +591,7 @@ html:has(header.floating-nav){scroll-padding-top:78px}
 }
 .client-list span { white-space: nowrap; }
 @media (max-width: 600px) {
-  .studio--standalone h2 { margin: 2em 0 .65em; }
+  .studio--standalone { padding-top: clamp(96px, 12svh, 120px); }
+  .studio--standalone h2 { margin: 1.4em 0 .65em; }
   .studio--standalone h1 { margin-bottom: 1em; }
 }
