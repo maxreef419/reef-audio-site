@@ -486,7 +486,7 @@ html[data-motion="focus"] .project.reveal-in>a{animation:film-focus 1.4s var(--e
   --type-caption:clamp(16px,1.2vw,18px);
   --type-tag:clamp(13px,1vw,15px);
 }
-.hero-copy>h1,.archive-intro h1,.footer-copy h2,.footer-contacts,.menu-links a{
+.hero-copy>h1,.studio--standalone h1,.archive-intro h1,.footer-copy h2,.footer-contacts,.menu-links a{
   font:400 var(--type-display)/1.04 var(--font);
   letter-spacing:-.043em;
 }
@@ -552,7 +552,19 @@ html:has(header.floating-nav){scroll-padding-top:78px}
  .site-menu .menu-links,.site-menu .menu-bottom{padding-top:20px;justify-content:flex-start}
 }
 
-.site-menu .menu-links a,.site-menu .menu-bottom>span{text-transform:lowercase}
+/* REEF typography
+   Write brand statements and the full-screen menu in lowercase.
+   Use sentence case for section titles, collection titles, filters and services.
+   Preserve the original spelling of brands, projects and names in HTML.
+   Keep running copy in normal sentence case. */
+.hero-copy > h1,
+.studio--standalone h1,
+.footer-copy h2,
+.footer-brand > span,
+.site-menu .menu-links a,
+.site-menu .menu-bottom > span {
+  text-transform: lowercase;
+}
 
 /* Selected work */
 @media (max-width: 600px), (max-width: 1000px) and (orientation: landscape) and (max-height: 550px), (hover: none) and (pointer: coarse) {
@@ -632,8 +644,6 @@ html:has(header.floating-nav){scroll-padding-top:78px}
 .studio--standalone h1 {
   max-width: 13ch;
   margin: 0;
-  font: 400 var(--type-display)/1.04 var(--font);
-  letter-spacing: -.043em;
 }
 :is(.nav, .menu-links) a[aria-current="page"] {
   text-decoration: underline;
