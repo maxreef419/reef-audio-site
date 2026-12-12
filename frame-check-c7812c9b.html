@@ -1,29 +1,49 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><title>REEF frame check</title>
-<style>body{background:#eee;font:14px system-ui;margin:0}iframe{display:block;border:0}pre{margin:8px}main{display:flex;align-items:flex-start}iframe{flex:none}</style>
-<main><iframe title="Frames" width="440" height="850"></iframe><pre>Testing</pre></main>
-<script>
+<!doctype html><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><title>REEF layout checks</title><style>body{margin:0;background:#eee}iframe{border:none;display:block}pre{position:fixed;left:448px;top:0;background:#fff;padding:6px;max-width:650px;white-space:pre-wrap}</style><pre>Checking</pre><script>
 (async()=>{
  const pages=['about/','','work/','sfx/','animation/','yandex/','selected-neo/'];
- const parts=await Promise.all(pages.map(async(path,i)=>{
- const text=await (await fetch('/'+path+'?frames=1')).text();
- const source=i?text.slice(text.indexOf('<div class="films'),text.lastIndexOf('</article>')+10)+(i<=2?'</div></div>':'</div>'):text.match(/<img class="studio-entrance"[^>]+>/)[0];
- return source.replaceAll(' data-more-spread hidden','').replaceAll(' hidden data-more',' data-more').replaceAll(' src="https://i.vimeocdn.com',' data-off="https://i.vimeocdn.com').replaceAll(' autoplay ',' ').replaceAll(' preload="none"','').replaceAll('<video ','<video preload="none" ');
+ const frames=await Promise.all(pages.map(async(path,i)=>{
+ const text=await (await fetch('/'+path+'?frames=2')).text();
+ const head=text.match(/<header>[^]*?<\/header>/)[0],footer=text.match(/<footer[^]*?<\/footer>/)[0];
+ const intro=i===0?'<section class="studio studio--standalone">'+head+text.match(/<img class="studio-entrance"[^>]+>/)[0]+'</section>':i===1?'<section class="hero">'+head+'</section>':text.match(/<section class="archive-intro"[^]*?<\/section>/)[0];
+ const grid=i?'<section class="work-section">'+text.slice(text.indexOf('<div class="films'),text.lastIndexOf('</article>')+10)+'</div></div></section>':'';
+ const frame=document.createElement('iframe');frame.width=440;frame.height=850;frame.title=path||'Home';frame.setAttribute('aria-hidden','true');
+ const code='<!doctype html><html class="menu-ready"><meta charset="utf-8">'+text.match(/<link rel="stylesheet"[^>]+>/)[0]+'<style>html{scrollbar-width:none}*{animation:none!important;transition:none!important}</style><main>'+intro+grid+'</main>'+footer;
+ await new Promise(resolve=>{frame.onload=resolve;frame.srcdoc=code.replaceAll(' data-more-spread hidden','').replaceAll(' hidden data-more',' data-more').replaceAll(' src="https://i.vimeocdn.com',' data-off="https://i.vimeocdn.com').replaceAll('<img src="/assets/work/','<img loading="lazy" src="/assets/work/');document.body.append(frame)});
+ await frame.contentDocument.fonts.ready;return frame;
  }));
- const frame=document.querySelector('iframe');
- const html='<link rel="stylesheet" href="/assets/reef-studio.css?v=phone-frame-1"><style>html{scrollbar-width:none}body{padding:0}.studio{padding-block:20px 0;min-height:auto}.studio-entrance{margin-bottom:20px!important}</style>';
- await new Promise(resolve=>{frame.onload=resolve;frame.srcdoc='<!doctype html><html lang="en"><meta charset="utf-8">'+html+'<section class="studio studio--standalone">'+parts[0]+'</section>'+parts.slice(1).map(grid=>'<section class="work-section">'+grid+'</section>').join('');});
- const doc=frame.contentDocument; await doc.fonts.ready;
- const measure=el=>el.getBoundingClientRect();
- const output=['width / photo / films / mismatches'];
- for(const w of [320,375,390,393,402,414,430,440,600]){
- frame.width=w;
+ const out=['W x H | cards | header/footer | layout | errors'];
+ const rect=e=>e.getBoundingClientRect();
+ for(const [w,h] of [[320,690],[375,812],[390,844],[393,852],[402,874],[414,896],[430,932],[440,956],[600,900],[667,375],[844,390],[956,440],[768,1024],[820,1180],[1024,768],[1180,820],[1440,900],[1920,1080]]){
+ for(const f of frames){f.width=w;f.height=h}
  await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
- const photo=doc.querySelector('.studio-entrance'),ref=measure(photo),style=e=>frame.contentWindow.getComputedStyle(e);
- const cards=[...doc.querySelectorAll('.film-link')];
- const errors=cards.filter(e=>{const b=measure(e);return Math.abs(b.width-ref.width)>.05||Math.abs(b.height-ref.height)>.05||b.x!==ref.x||style(e).borderRadius!==style(photo).borderRadius});
- if(Math.abs(ref.width/ref.height-1.2)>.001||ref.x!==20)output.push('photo mismatch');
- output.push(w+' / '+ref.width+' x '+ref.height.toFixed(2)+' / '+cards.length+' / '+errors.length);
+ const errors=[],layout=[],ref={},photo=frames[0].contentDocument.querySelector('.studio-entrance'),p=rect(photo);
+ let count=0;
+ for(const [i,f] of frames.entries()){
+ const doc=f.contentDocument,style=e=>f.contentWindow.getComputedStyle(e),q=s=>doc.querySelector(s),label=pages[i]||'home';
+ for(const sel of ['header','header .brand img','header .brief','header .menu-trigger','footer','.footer-copy h2','.footer-contacts','.footer-brand img','.social','.footer-copyright','.archive-intro h1','.film-head>a','.film-link .caption']){
+ const el=q(sel);if(!el)continue;const st=style(el),b=rect(el);const a=[st.font,st.letterSpacing,st.color,st.padding,st.margin,st.gap,st.border,st.borderRadius,st.display,st.backgroundColor];
+ if(!sel.includes('film-link')&&!sel.includes('h1')&&!sel.includes('film-head'))a.push(b.x,b.width,b.height,b.y-rect(el.closest('header,footer')).y);
+ if(sel.includes('h1'))a.push(b.x,b.y);
+ const v=JSON.stringify(a);ref[sel]??=v;if(v!==ref[sel])errors.push(label+sel);
  }
- frame.width=440;document.querySelector('pre').textContent=output.join('\n')+'\nDone';
+ if(doc.documentElement.scrollWidth>w||q('header').scrollWidth>w)layout.push(label+' overflow');
+ const start=q('.archive-intro .film-head,.studio-entrance');
+ if(start&&(Math.abs(rect(start).y-p.y)>.1||rect(start).y<rect(q('header')).bottom))layout.push(label+' intro '+rect(start).y+' vs '+p.y);
+ const cards=[...doc.querySelectorAll('.film-link')];count+=cards.length;
+ if(w<=600){
+ if(p.x!==20||Math.abs(p.width/p.height-1.2)>.001)layout.push('photo');
+ if(cards.some((e,j)=>{const b=rect(e);return Math.abs(b.width-p.width)>.05||Math.abs(b.height-p.height)>.05||b.x!==p.x||style(e).borderRadius!==frames[0].contentWindow.getComputedStyle(photo).borderRadius||j>0&&Math.abs(b.y-rect(cards[j-1]).bottom-20)>.05}))layout.push(label+' frames');
+ }else{
+ for(const row of doc.querySelectorAll('.film-spread')){
+ const pair=[...row.querySelectorAll('.film-link')].map(rect).sort((a,b)=>a.x-b.x);
+ if(pair.length===2&&(Math.abs(pair[0].y-pair[1].y)>.05||Math.abs(pair[0].bottom-pair[1].bottom)>.05||pair[0].right>=pair[1].left))layout.push(label+' pair');
+ if(Math.abs(pair[0].x-p.x)>.1||Math.abs(pair.at(-1).right-p.right)>.1)layout.push(label+' edges');
+ }
+ }
+ }
+ out.push(w+' x '+h+' | '+count+' | '+errors.length+' | '+layout.length+' | '+[...new Set([...errors,...layout])].join(', '));
+ }
+ for(const f of frames){f.width=440;f.height=850}
+ document.body.prepend(frames[3]);document.querySelector('pre').textContent=out.join('\n')+'\nDone';
 })().catch(err=>document.querySelector('pre').textContent=err.message);
-</script></html>
+</script>

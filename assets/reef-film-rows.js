@@ -19,19 +19,19 @@
   function ready(card) {
     const poster = card.querySelector('img');
     const video = card.querySelector('video');
-    if (poster.complete || video.readyState >= 2) return Promise.resolve();
+    if (poster.complete || video?.readyState >= 2) return Promise.resolve();
     return new Promise(resolve => {
       const finish = () => {
         clearTimeout(timeout);
         poster.removeEventListener('load', finish);
         poster.removeEventListener('error', finish);
-        video.removeEventListener('loadeddata', finish);
+        video?.removeEventListener('loadeddata', finish);
         resolve();
       };
       const timeout = setTimeout(finish, 650);
       poster.addEventListener('load', finish);
       poster.addEventListener('error', finish);
-      video.addEventListener('loadeddata', finish);
+      video?.addEventListener('loadeddata', finish);
       poster.loading = 'eager';
     });
   }

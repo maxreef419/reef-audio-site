@@ -45,16 +45,13 @@
 (() => {
   const header = document.querySelector('header');
   const hero = header.closest('.hero');
-  const gallery = document.querySelector('.film-spread');
   const anchor = document.createComment('header');
   header.before(anchor);
   function positionHeader() {
     const floating = scrollY > 32;
-    if (gallery) {
-      // Preserve the transparent hero. Keep filter labels out of the navigation.
-      const solid = floating && (!hero || hero.getBoundingClientRect().bottom <= 76);
-      header.classList.toggle('over-content', solid);
-    }
+    // Keep the hero visible until the header reaches the next section.
+    const solid = floating && (!hero || hero.getBoundingClientRect().bottom <= header.offsetHeight);
+    header.classList.toggle('over-content', solid);
     if (floating === header.classList.contains('floating-nav')) return;
     header.classList.toggle('floating-nav', floating);
     if (floating) document.body.prepend(header);
