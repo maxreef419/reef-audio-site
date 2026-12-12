@@ -71,14 +71,24 @@ header{position:absolute;inset:0 0 auto;display:flex;align-items:center;justify-
     grid-row:span 2;
   }
 }
-/* Finish an odd archive with a full row, keeping filtered results independent. */
-@media (min-width: 801px) {
-  .work-section:not(.filtered-work) .films--archive:has(> .project:last-child:nth-child(odd)) {
-    display:grid;
-    grid-template-columns:repeat(6,minmax(0,1fr));
+/* Each desktop row pairs equal-height frames. Mobile and filtered grids
+   flow through the spread wrappers in the original project order. */
+@media (min-width: 801px) and (hover: hover) and (pointer: fine) {
+  .work-section:not(.filtered-work) .films--archive {
+    grid-template-columns: minmax(0, 1fr);
   }
-  .work-section:not(.filtered-work) .films--archive:has(> .project:last-child:nth-child(odd)) > .project { grid-column:span 3 }
-  .work-section:not(.filtered-work) .films--archive:has(> .project:last-child:nth-child(odd)) > .project:nth-last-child(-n+3) { grid-column:span 2 }
+  .work-section:not(.filtered-work) .films--archive > .film-spread {
+    display: grid;
+    gap: var(--gap);
+    grid-template-columns: var(--columns, 1fr 1fr);
+  }
+  .films--archive .spread-trio { --columns: 1fr 1fr 1fr; }
+  .films--archive .spread-wide-left { --columns: 16fr 9fr; }
+  .films--archive .spread-wide-right { --columns: 9fr 16fr; }
+  .work-section:not(.filtered-work) .films--archive
+    :is(.spread-wide-left > :first-child, .spread-wide-right > :last-child) > .film-link {
+    aspect-ratio: 16 / 9;
+  }
 }
 /* The same bottom-up mask governs films and their titles, with one bounded cascade. */
 html:is(.reveal-pending,.reveal-ready) .project:not(.reveal-in)>a{clip-path:inset(100% 0 0 0 round var(--film-radius))}
