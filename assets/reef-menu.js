@@ -52,7 +52,7 @@
     const floating = scrollY > 32;
     if (gallery) {
       // Preserve the transparent hero. Keep filter labels out of the navigation.
-      const solid = floating && (!hero || hero.getBoundingClientRect().bottom <= header.offsetHeight);
+      const solid = floating && (!hero || hero.getBoundingClientRect().bottom <= 76);
       header.classList.toggle('over-content', solid);
     }
     if (floating === header.classList.contains('floating-nav')) return;
