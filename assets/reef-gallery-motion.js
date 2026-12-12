@@ -5,11 +5,17 @@
   let observer;
 
   function reveal(cards) {
-    cards.forEach((card, index) => {
-      card.style.setProperty('--film-entry-delay', `${Math.min(index, 2) * 280}ms`);
+    const batch = new Set(cards);
+    for (const card of cards) {
+      const row = card.closest('.film-spread');
+      if (row && getComputedStyle(row).display === 'grid') {
+        for (const peer of row.children) if (!peer.hidden) batch.add(peer);
+      }
+    }
+    for (const card of batch) {
       card.classList.add('reveal-in');
       observer?.unobserve(card);
-    });
+    }
   }
 
   function configure() {
