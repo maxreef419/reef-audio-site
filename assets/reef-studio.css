@@ -420,7 +420,7 @@ html[data-motion="focus"] .project.reveal-in>a{animation:film-focus 1.4s var(--e
     clip-path: inset(100% 0 0 0 round var(--film-radius));
   }
   .project.reveal-in .film-media {
-    animation: film-curtain .85s var(--ease) both;
+    animation: film-curtain .85s var(--ease) var(--film-entry-delay, 0ms) both;
   }
   .project.reveal-immediate .film-media {
     animation: none;
@@ -587,4 +587,23 @@ html:has(header.floating-nav){scroll-padding-top:78px}
   .films--selected .film-link .caption {
     transform: none;
   }
+}
+
+.studio--standalone {
+  position: relative;
+  min-height: 100svh;
+  align-content: center;
+  padding-top: clamp(120px, 17vh, 180px);
+}
+.studio--standalone h1 {
+  max-width: 13ch;
+  margin: 0;
+  font: 400 var(--type-display)/1.04 var(--font);
+  letter-spacing: -.043em;
+}
+:is(.nav, .menu-links) a[aria-current="page"] {
+  text-decoration: underline;
+}
+@media (max-width: 600px) {
+  .studio--standalone h1 { margin-bottom: 1em; }
 }
