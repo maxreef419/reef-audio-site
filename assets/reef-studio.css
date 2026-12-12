@@ -497,8 +497,9 @@ html:has(header.floating-nav){scroll-padding-top:78px}
 /* Selected work */
 @media (max-width: 600px), (max-width: 1000px) and (orientation: landscape) and (max-height: 550px), (hover: none) and (pointer: coarse) {
   .project .film-info h3 {
-    font: 400 var(--type-tag) / 1.25 var(--font);
-    letter-spacing: -.012em;
+    font-size: 1rem;
+    line-height: 1.25;
+    text-wrap: pretty;
   }
 
   .project .film-info .roles {
