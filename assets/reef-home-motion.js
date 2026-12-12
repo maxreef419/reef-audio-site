@@ -45,7 +45,8 @@
     const revealed = [...grid.querySelectorAll('[data-more]')];
     grid.querySelectorAll('[data-more-spread]').forEach(spread => { spread.hidden = false; });
     revealed.forEach(card => { card.hidden = false; });
-    more.textContent = 'See all work';
+    more.textContent = 'All work';
+    more.href = '/work/#more-work';
     more.setAttribute('aria-expanded', 'true');
     document.querySelector('#work-status').textContent = `${revealed.length} more projects shown. ${projects.length} selected projects are now available.`;
 
