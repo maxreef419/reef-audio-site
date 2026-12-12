@@ -5,11 +5,12 @@
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const dialogs = [...document.querySelectorAll('dialog')];
   const blocked = () => reduced.matches || document.hidden || dialogs.some(d => d.open);
+  const supportsHEVC = videos[0].canPlayType('video/mp4; codecs="hvc1.1.6.L90.B0"') === 'probably';
   const records = new Map(videos.map(video => {
     const link = video.closest('.film-link');
     video.autoplay = false;
     video.defaultMuted = video.muted = true;
-    return [link, {video, image:link.querySelector('img'), near:false, visible:false, pending:null, denied:false}];
+    return [link, {video, image:link.querySelector('img'), near:false, visible:false, pending:null, denied:false, timer:0, hevc:false}];
   }));
 
   function fallback(r, active) {
@@ -32,15 +33,27 @@
     fallback(r, false);
   }
 
+  // Allow a quick swipe to pass without fetching every intervening movie.
+  function prepare(r) {
+    const v = r.video;
+    if (r.timer || !v.dataset.src || v.hasAttribute('src')) return;
+    r.timer = setTimeout(() => {
+      r.timer = 0;
+      if (blocked() || (!r.near && !r.visible)) return;
+      r.hevc = supportsHEVC && !!v.dataset.hevc;
+      v.preload = 'auto';
+      v.src = r.hevc ? v.dataset.hevc : v.dataset.src;
+      update(r);
+    }, r.visible ? 60 : 160);
+  }
+
   function update(r) {
     const v = r.video;
     const stop = blocked();
-    // Only fetch the current and upcoming rows. Native autoplay otherwise starts
-    // downloads for every film even when preload is set to none.
-    if (!stop && (r.near || r.visible) && !v.hasAttribute('src') && v.dataset.src) {
-      v.preload = 'auto';
-      v.src = v.dataset.src;
-    }
+    if (stop || (!r.near && !r.visible)) {
+      clearTimeout(r.timer);
+      r.timer = 0;
+    } else prepare(r);
     if (!r.visible || stop) {
       if (!v.paused || r.pending) v.pause();
       r.pending = null;
@@ -49,7 +62,7 @@
       if (!r.near || stop) fallback(r, false);
       return;
     }
-    if (r.pending) return;
+    if (r.pending || !v.hasAttribute('src')) return;
     if (r.denied || v.error) { fallback(r, true); return; }
     if (!v.paused) { if (v.readyState >= 2) show(r); return; }
     const attempt = v.play();
@@ -62,9 +75,22 @@
       if (r.pending !== attempt) return;
       r.pending = null;
       if (error.name === 'AbortError' || !r.visible || blocked()) return;
+      if (r.hevc && error.name === 'NotSupportedError') {
+        useOriginal(r);
+        return;
+      }
       r.denied = true;
       fallback(r, true);
     });
+  }
+
+  // Some devices advertise HEVC but cannot decode a particular stream.
+  function useOriginal(r) {
+    r.hevc = false;
+    r.denied = false;
+    r.pending = null;
+    r.video.src = r.video.dataset.src;
+    update(r);
   }
 
   const warm = new IntersectionObserver(entries => {
@@ -78,12 +104,19 @@
     for (const e of entries) {
       const r = records.get(e.target);
       r.visible = e.isIntersecting && e.intersectionRatio > 0;
+      if (r.visible && r.timer) {
+        clearTimeout(r.timer);
+        r.timer = 0;
+      }
       update(r);
     }
   }, {threshold:[0,0.001]});
   for (const [link,r] of records) {
     r.video.addEventListener('playing', () => show(r));
-    r.video.addEventListener('error', () => { if (r.visible && !blocked()) fallback(r,true); });
+    r.video.addEventListener('error', () => {
+      if (r.hevc) useOriginal(r);
+      else if (r.visible && !blocked()) fallback(r, true);
+    });
     warm.observe(link);
     view.observe(link);
   }
@@ -100,6 +133,16 @@
   document.addEventListener('touchend', retryVisible, {passive:true});
   document.addEventListener('keydown', retryVisible);
   document.addEventListener('visibilitychange', sync);
+  // A tab or system interruption can pause inline video after visibilitychange.
+  window.addEventListener('focus', retryVisible);
+  window.addEventListener('online', () => {
+    for (const r of records.values()) {
+      if (!r.visible || blocked() || !r.video.error) continue;
+      r.denied = false;
+      r.video.load();
+      update(r);
+    }
+  });
   window.addEventListener('pageshow', sync);
   reduced.addEventListener('change', sync);
   const changes = new MutationObserver(sync);
