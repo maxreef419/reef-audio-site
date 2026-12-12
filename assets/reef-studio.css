@@ -27,9 +27,9 @@ header{position:absolute;inset:0 0 auto;display:flex;align-items:center;justify-
 .hero .nav{padding-top:0}
 .nav{display:flex;align-items:center;gap:32px;font-size:14px;font-weight:500}
 .nav>a{display:inline-flex;align-items:center;min-height:46px}
-.nav .brief,.more-work{display:inline-flex;align-items:center;justify-content:center;gap:12px;min-height:46px;padding:10px 22px;background:var(--blue);color:#06151b;border:0;border-radius:999px;font-size:14px;font-weight:500;transition:background .2s ease}
-.nav .brief:hover,.more-work:hover{background:#28c6ef;text-decoration:none}
-.nav .brief:focus-visible,.more-work:focus-visible{outline-color:var(--fg)}
+.nav .brief,:is(.more-work,.services-about){display:inline-flex;align-items:center;justify-content:center;gap:12px;min-height:46px;padding:10px 22px;background:var(--blue);color:#06151b;border:0;border-radius:999px;font-size:14px;font-weight:500;transition:background .2s ease}
+.nav .brief:hover,:is(.more-work,.services-about):hover{background:#28c6ef;text-decoration:none}
+.nav .brief:focus-visible,:is(.more-work,.services-about):focus-visible{outline-color:var(--fg)}
 .brief svg{width:17px;height:17px}
 .hero-copy{position:absolute;left:var(--pad);right:var(--pad);bottom:46px;display:grid;grid-template-columns:minmax(0,1.8fr) minmax(240px,1fr);column-gap:80px;row-gap:26px;align-items:last baseline}
 .hero-copy>h1{grid-column:1;grid-row:1;align-self:last baseline;margin:0;font:600 clamp(44px,4.3vw,66px)/1.02 var(--font);letter-spacing:-.035em;max-width:750px}
@@ -173,7 +173,7 @@ html[data-motion="focus"] .project.reveal-in>a{animation:film-focus 1.4s var(--e
  .film-head{padding:16px var(--pad);gap:16px}.film-head h2{font-size:25px;white-space:nowrap}.film-head>a{font-size:12px;gap:14px}
  .films{grid-template-columns:1fr}.films--selected .spread-opening>.project{grid-column:auto}.films--selected .spread-opening>.project>a{aspect-ratio:16/9}
  .caption{left:18px;right:18px;bottom:17px}.caption-line{font-size:15px;gap:3px 7px}.project-credit{font-size:10px;line-height:1.35;margin-top:6px}
- .more-work-row{padding:26px 22px 34px}.more-work{min-height:46px;font-size:13px;padding:10px 24px}
+ .more-work-row{padding:26px 22px 34px}:is(.more-work,.services-about){min-height:46px;font-size:13px;padding:10px 24px}
  .studio{display:block;padding:58px var(--pad) 50px}.studio h2{font-size:39px;max-width:13ch;margin-bottom:36px}.studio-story p:first-child{font-size:23px;max-width:28ch}.studio-story p{font-size:16px;max-width:46ch}
  .footer-copy{left:var(--pad);right:var(--pad);top:44%;max-width:none}.footer-copy h2{font-size:clamp(34px,9.4vw,44px);line-height:1.1;max-width:350px;margin-bottom:28px}.footer-copy .email{font-size:clamp(19px,5.4vw,24px);gap:18px}.footer-copy p{font-size:12px;margin-top:18px}.site-footer>img{object-position:47% 50%}.site-footer::after{background:linear-gradient(0deg,#000d,transparent 50%),linear-gradient(90deg,#0009,#0004)}
  .footer-bottom{left:var(--pad);right:var(--pad);bottom:20px;display:grid;grid-template-columns:1fr auto;gap:12px 20px;padding-top:20px}.footer-brand{grid-column:1/-1;max-width:none;gap:20px}.footer-brand>span{font-size:11px;max-width:26ch}.social{justify-content:start;gap:22px}.footer-copyright{padding-bottom:12px;justify-self:end;font-size:10px}main{border-radius:0 0 14px 14px}
@@ -234,6 +234,8 @@ html[data-motion="focus"] .project.reveal-in>a{animation:film-focus 1.4s var(--e
 .services{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);column-gap:clamp(48px,7vw,112px);padding:72px var(--pad) 88px;background:var(--bg);scroll-margin-top:110px}
 .services h2{font-size:clamp(38px,3.8vw,56px);font-weight:600;line-height:1.06;letter-spacing:-.035em;margin:0}
 .services-heading>p{font-size:15px;line-height:1.45;color:var(--sub);margin:18px 0 0;max-width:26ch}
+.services-action{grid-column:1 / -1;justify-self:center}
+.services{row-gap:clamp(2rem,4vw,4rem)}
 .services-list{display:grid;gap:36px;list-style:none;margin:0;padding:0}
 .services-list h3{font-size:clamp(25px,2.4vw,34px);font-weight:500;line-height:1.18;letter-spacing:-.025em;margin:0 0 12px}
 .services-list p{font-size:16px;line-height:1.5;color:var(--sub);max-width:49ch;margin:0}
