@@ -552,13 +552,8 @@ html:has(header.floating-nav){scroll-padding-top:78px}
 :is(.menu-close, .viewer-close):focus-visible {
   outline: none;
 }
-:is(.menu-close, .viewer-close):focus-visible::after {
-  content: "";
-  position: absolute;
-  bottom: 4px;
-  width: 24px;
-  height: 2px;
-  background: currentColor;
+:is(.menu-close, .viewer-close):focus-visible svg {
+  stroke-width: 2.25;
 }
 @media (prefers-reduced-motion: no-preference) {
   dialog[open] :is(.menu-close, .viewer-close) path {
