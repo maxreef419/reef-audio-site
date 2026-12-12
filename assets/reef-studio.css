@@ -60,8 +60,8 @@ header{position:absolute;inset:0 0 auto;display:flex;align-items:center;justify-
 .more-work-row{display:flex;align-items:center;justify-content:center;padding:32px var(--pad) 42px;}
 @media(min-width:901px){.film-head{position:sticky;top:0;z-index:25;min-height:78px}}
 /* The same bottom-up mask governs films and their titles, with one bounded cascade. */
-html:is(.reveal-pending,.reveal-ready) .project:not(.reveal-in)>a{clip-path:inset(100% 0 0 0 round var(--film-radius))}
-.project.reveal-in>a{animation:film-curtain 1.65s var(--ease) var(--film-entry-delay,0ms) both}
+html:is(.reveal-pending,.reveal-ready) .films>.project:not(.reveal-in)>a{clip-path:inset(100% 0 0 0 round var(--film-radius))}
+.films>.project.reveal-in>a{animation:film-curtain 1.65s var(--ease) var(--film-entry-delay,0ms) both}
 .project.reveal-in .caption{animation:none}
 .caption-title-mask{overflow:clip;padding-bottom:.08em;margin-bottom:-.08em}
 .caption-credit-mask{overflow:clip;display:flow-root}
@@ -74,8 +74,8 @@ html:is(.reveal-pending,.reveal-ready) .project:not(.reveal-in)>a{clip-path:inse
   to { clip-path: inset(0 round var(--film-radius)); }
 }
 
-html[data-motion="lift"] .project.reveal-in>a{animation:film-lift 1.4s var(--ease) both}
-html[data-motion="focus"] .project.reveal-in>a{animation:film-focus 1.4s var(--ease) both}
+html[data-motion="lift"] .films>.project.reveal-in>a{animation:film-lift 1.4s var(--ease) both}
+html[data-motion="focus"] .films>.project.reveal-in>a{animation:film-focus 1.4s var(--ease) both}
 @keyframes film-lift{from{opacity:.15;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
 @keyframes film-focus{from{opacity:.15;filter:blur(3px)}to{opacity:1;filter:blur(0)}}
 .project.reveal-immediate>a,.project.reveal-immediate .caption-line,.project.reveal-immediate .project-credit{animation:none!important;clip-path:none!important;opacity:1!important;transform:none!important}
@@ -415,10 +415,10 @@ html[data-motion="focus"] .project.reveal-in>a{animation:film-focus 1.4s var(--e
        (prefers-reduced-motion: no-preference) and (max-width: 1000px) and (orientation: landscape) and (max-height: 550px),
        (prefers-reduced-motion: no-preference) and (hover: none) and (pointer: coarse) {
   /* Reveal poster and loop together, leaving the full link tappable. */
-  html:is(.reveal-pending,.reveal-ready) .project:not(.reveal-in) .film-media {
+  html:is(.reveal-pending,.reveal-ready) .films>.project:not(.reveal-in) .film-media {
     clip-path: inset(100% 0 0 0 round var(--film-radius));
   }
-  .project.reveal-in:not(.reveal-immediate) .film-media {
+  .films>.project.reveal-in:not(.reveal-immediate) .film-media {
     animation: film-curtain .85s var(--ease) var(--film-entry-delay,0ms) backwards;
   }
 
@@ -494,6 +494,7 @@ html[data-motion="focus"] .project.reveal-in>a{animation:film-focus 1.4s var(--e
   container-type: inline-size;
 }
 .film-spread .film-info { padding: 1px 0 0; }
+.film-spread .project { --film-radius: 8px; }
 @media (min-width: 601px), (min-width: 540px) and (orientation: landscape) {
   .work-section .films:is(.films--selected,.films--archive) {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -550,6 +551,26 @@ html[data-motion="focus"] .project.reveal-in>a{animation:film-focus 1.4s var(--e
       aspect-ratio: auto;
     }
   }
+}
+/* Reveal the complete card as one layer, with the same timing on every screen.
+   Keep the final state free of transforms and clipping animations. */
+@media (prefers-reduced-motion: no-preference) {
+  html:is(.reveal-pending,.reveal-ready) .film-spread .project:not(.reveal-in):not(:focus-within) {
+    opacity: 0;
+  }
+  .film-spread .project.revealing {
+    animation: uncover-film 760ms cubic-bezier(.22,.68,.2,1) backwards;
+  }
+}
+@keyframes uncover-film {
+  from { opacity: 0; transform: translateY(18px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Bound portrait thumbnails to their column, regardless of intrinsic video dimensions. */
+@media (max-width: 600px) and (orientation: portrait) {
+  .film-spread .project { align-self: start; }
+  .film-spread .film-link { width: 100%; height: auto; aspect-ratio: 1 / 1; }
 }
 /* A single fixed rounded boundary for the loop, poster and caption.
    Keep the inner layer unclipped after the reveal. Group Safari's video
@@ -705,34 +726,22 @@ html:has(header.floating-nav){scroll-padding-top:78px}
 .film-spread .film-link .caption {
   display: block;
   inset: auto 0 0;
-  padding: 3em var(--gallery-space) var(--gallery-space);
+  padding: 0 var(--gallery-space) var(--gallery-space);
   color: #fff;
-  font-size: clamp(16px, 4.1vw, 18px);
+  font-size: var(--type-caption);
   pointer-events: none;
-}
-/* Bleed the shade past all three shared edges. A flush gradient can expose
-   a bright hairline of the moving video at the bottom and around the corners. */
-.film-spread .film-link .caption::before {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  inset: 0 -6px -6px;
-  pointer-events: none;
-  background: linear-gradient(transparent, rgb(0 0 0 / 12%) 25%, rgb(0 0 0 / 56%) 52%, rgb(0 0 0 / 72%));
 }
 .film-spread .film-link .caption-line {
   animation: none;
   font-size: inherit;
-  line-height: 1.2;
+  line-height: 1.1;
   letter-spacing: -.015em;
   overflow-wrap: anywhere;
 }
-@media (orientation: landscape) and (max-width: 1000px) and (max-height: 550px) {
-  .film-spread .film-link .caption {
-    font-size: 16px;
-  }
+@media (min-width: 601px) and (min-height: 551px) {
+  .film-spread .film-link .caption { font-size: 1.125rem; }
 }
-@media (min-width: 601px) and (hover: hover) and (pointer: fine) {
+@media (min-width: 601px) and (hover: hover) and (pointer: fine) and (min-height: 551px), (min-width: 1001px) and (hover: hover) and (pointer: fine) {
   .film-spread .film-link .caption {
     font-size: var(--type-brand);
     opacity: 0;
@@ -743,7 +752,7 @@ html:has(header.floating-nav){scroll-padding-top:78px}
   }
   @media (prefers-reduced-motion: no-preference) {
     .film-spread .film-link .caption-title-mask {
-      transform: translateY(6px);
+      transform: translateY(4px);
       transition: transform 320ms var(--ease);
     }
     .film-spread .film-link:is(:hover, :focus-visible) .caption-title-mask {
