@@ -220,8 +220,7 @@ html[data-motion="focus"] .films>.project.reveal-in>a{animation:film-focus 1.4s 
   .services-heading > p { max-width: none; }
   .services-list { gap: 32px; }
   @media (min-width: 601px), (orientation: landscape) {
-    .services .services-list p { max-width: 60ch; text-wrap: pretty; }
-    .services .services-intro { text-wrap: pretty; }
+    .services .services-list p { max-width: 66ch; text-wrap: balance; }
     .services-action { justify-self: start; padding-top: 0; }
   }
 }
