@@ -68,10 +68,19 @@ header{position:absolute;inset:0 0 auto;display:flex;align-items:center;justify-
   .films--selected .project { grid-column:span 3; }
   .films--selected :is(.spread-dialogue,.spread-portrait) > .project { grid-column:span 2; }
   .films--selected .spread-opening > .project,
-  .films--selected .spread-portrait > .project:nth-child(2) {
+  .films--selected .spread-portrait > .project:where(:nth-child(2)) {
     grid-column:span 4;
     grid-row:span 2;
   }
+}
+/* Finish an odd archive with a full row, keeping filtered results independent. */
+@media (min-width: 801px) {
+  .work-section:not(.filtered-work) .films--archive:has(> .project:last-child:nth-child(odd)) {
+    display:grid;
+    grid-template-columns:repeat(6,minmax(0,1fr));
+  }
+  .work-section:not(.filtered-work) .films--archive:has(> .project:last-child:nth-child(odd)) > .project { grid-column:span 3 }
+  .work-section:not(.filtered-work) .films--archive:has(> .project:last-child:nth-child(odd)) > .project:nth-last-child(-n+3) { grid-column:span 2 }
 }
 /* The same bottom-up mask governs films and their titles, with one bounded cascade. */
 html:is(.reveal-pending,.reveal-ready) .project:not(.reveal-in)>a{clip-path:inset(100% 0 0 0 round var(--film-radius))}
@@ -328,11 +337,74 @@ html[data-motion="focus"] .project.reveal-in>a{animation:film-focus 1.4s var(--e
 .work-switch{display:flex;gap:8px;padding:0 var(--pad) 24px}
 .work-switch button{border:1px solid #888;border-radius:999px;padding:10px 16px;color:inherit;background:transparent;font:inherit;cursor:pointer}
 .work-switch button[aria-pressed=true]{background:#f4f4f4;color:#2e2e2e}
-#sonic-branding{padding:0 var(--pad) 50px}
-#sonic-branding ul{margin:0;padding:0;list-style:none}
-#sonic-branding li{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-top:1px solid #666}
-#sonic-branding audio{width:min(50%,300px);min-width:0}
-@media(max-width:450px){#sonic-branding li{display:grid;gap:6px}#sonic-branding audio{width:100%}}
+#sonic-branding {
+  --side: clamp(20px,6.25vw,64px);
+  padding: clamp(22px,6vw,64px) var(--side) clamp(58px,10vw,128px);
+  scroll-margin-top: 144px;
+}
+#sonic-branding ul {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: clamp(44px,14vw,76px) var(--side);
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+@media(min-width:700px) {
+  #sonic-branding { --side: var(--pad) }
+  #sonic-branding ul { grid-template-columns:repeat(3,minmax(0,1fr)) }
+}
+@media(min-width:1000px) {
+  #sonic-branding ul { grid-template-columns:repeat(4,minmax(0,1fr)) }
+}
+#sonic-branding li { display:flex; flex-direction:column; min-width:0 }
+#sonic-branding li>span {
+  color: #a5a5a5;
+  font: 400 clamp(14px,3.64vw,18px)/1.2 var(--font);
+  letter-spacing: -.025em;
+  overflow-wrap: anywhere;
+}
+#sonic-branding audio { width:100%; min-width:0 }
+.sonic-player { order:-1; color:var(--fg) }
+.sonic-player button {
+  display:grid;
+  place-items:center;
+  width:clamp(64px,18.18vw,80px);
+  aspect-ratio:1;
+  padding:0;
+  color:inherit;
+  border:1px solid currentColor;
+  border-radius:50%;
+}
+.sonic-player svg { width:49%; height:49%; stroke-width:.9; stroke-linejoin:round; stroke-linecap:round }
+.sonic-player button[data-playing] .play-icon,
+.sonic-player button:not([data-playing]) .pause-icon { display:none }
+.sonic-player button[data-playing],.sonic-player button:focus-visible { background:var(--fg); color:var(--bg); border-color:var(--fg) }
+@media(hover:hover) {
+  .sonic-player button:hover { background:var(--fg); color:var(--bg); border-color:var(--fg) }
+}
+@media(prefers-reduced-motion:no-preference) {
+  .sonic-player button { transition:color .22s, background-color .22s, border-color .22s }
+}
+.sonic-player input {
+  display:block;
+  appearance:none;
+  -webkit-appearance:none;
+  width:100%;
+  height:36px;
+  margin:1px 0 -9px;
+  padding:0;
+  border:0;
+  border-radius:0;
+  background:linear-gradient(to right,var(--fg) var(--played,0%),#676767 var(--played,0%)) center/100% 1px no-repeat;
+  cursor:pointer;
+  opacity:1;
+}
+.sonic-player input:disabled { cursor:default }
+.sonic-player input:focus-visible { outline:2px solid var(--blue); outline-offset:1px }
+.sonic-player input::-webkit-slider-thumb { -webkit-appearance:none; width:1px; height:24px; background:transparent }
+.sonic-player input::-moz-range-thumb { width:1px; height:24px; background:transparent; border:0 }
+.sonic-player input::-moz-range-track { background:transparent; border:0 }
 .work-section[hidden],#sonic-branding[hidden]{display:none}
 
 @keyframes reef-hero-arrival {
@@ -360,9 +432,6 @@ html[data-motion="focus"] .project.reveal-in>a{animation:film-focus 1.4s var(--e
  .menu-ready header .menu-trigger,.site-menu .menu-close{background:transparent;backdrop-filter:none;border:0;box-shadow:none}
 }
 .work-switch button{transition:background-color .38s,color .38s}
-.sonic-player{display:flex;align-items:center;gap:12px;width:min(100%,300px)}
-.sonic-player button{width:44px;height:44px;color:inherit}
-.sonic-player input{flex:1;min-width:0;accent-color:currentColor}
 
 @media (prefers-reduced-motion:no-preference){
  html.entry-enabled :is(.services-heading,.services-list li,.studio h2,.studio-story p){transition:opacity 1.05s var(--ease),transform 1.05s var(--ease)}
@@ -435,7 +504,6 @@ html[data-motion="focus"] .project.reveal-in>a{animation:film-focus 1.4s var(--e
   font: 400 var(--type-brand) / 1.2 var(--font);
   letter-spacing: -.015em;
 }
-#sonic-branding li>span{font:400 var(--type-caption)/1.22 var(--font);letter-spacing:-.02em}
 .roles span,.work-switch button{font:400 var(--type-tag)/1.25 var(--font);letter-spacing:-.012em}
 @media(max-width:600px){
   .services,.studio{padding-inline:var(--pad)}
