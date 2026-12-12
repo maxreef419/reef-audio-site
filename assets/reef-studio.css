@@ -234,7 +234,8 @@ html[data-motion="focus"] .project.reveal-in>a{animation:film-focus 1.4s var(--e
 .services{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);column-gap:clamp(48px,7vw,112px);padding:72px var(--pad) 88px;background:var(--bg);scroll-margin-top:110px}
 .services h2{font-size:clamp(38px,3.8vw,56px);font-weight:600;line-height:1.06;letter-spacing:-.035em;margin:0}
 .services-heading>p{font-size:15px;line-height:1.45;color:var(--sub);margin:18px 0 0;max-width:26ch}
-.services-action{grid-column:1 / -1;justify-self:center}
+/* Match the visible whitespace below Services, including the heading's line spacing. */
+.services-action{grid-column:1 / -1;justify-self:center;padding-top:.1875rem}
 .services{row-gap:clamp(2rem,4vw,4rem)}
 .services-list{display:grid;gap:36px;list-style:none;margin:0;padding:0}
 .services-list h3{font-size:clamp(25px,2.4vw,34px);font-weight:500;line-height:1.18;letter-spacing:-.025em;margin:0 0 12px}
