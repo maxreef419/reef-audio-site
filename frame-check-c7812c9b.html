@@ -1,0 +1,29 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><title>REEF frame check</title>
+<style>body{background:#eee;font:14px system-ui;margin:0}iframe{display:block;border:0}pre{margin:8px}main{display:flex;align-items:flex-start}iframe{flex:none}</style>
+<main><iframe title="Frames" width="440" height="850"></iframe><pre>Testing</pre></main>
+<script>
+(async()=>{
+ const pages=['about/','','work/','sfx/','animation/','yandex/','selected-neo/'];
+ const parts=await Promise.all(pages.map(async(path,i)=>{
+ const text=await (await fetch('/'+path+'?frames=1')).text();
+ const source=i?text.slice(text.indexOf('<div class="films'),text.lastIndexOf('</article>')+10)+(i<=2?'</div></div>':'</div>'):text.match(/<img class="studio-entrance"[^>]+>/)[0];
+ return source.replaceAll(' data-more-spread hidden','').replaceAll(' hidden data-more',' data-more').replaceAll(' src="https://i.vimeocdn.com',' data-off="https://i.vimeocdn.com').replaceAll(' autoplay ',' ').replaceAll(' preload="none"','').replaceAll('<video ','<video preload="none" ');
+ }));
+ const frame=document.querySelector('iframe');
+ const html='<link rel="stylesheet" href="/assets/reef-studio.css?v=phone-frame-1"><style>html{scrollbar-width:none}body{padding:0}.studio{padding-block:20px 0;min-height:auto}.studio-entrance{margin-bottom:20px!important}</style>';
+ await new Promise(resolve=>{frame.onload=resolve;frame.srcdoc='<!doctype html><html lang="en"><meta charset="utf-8">'+html+'<section class="studio studio--standalone">'+parts[0]+'</section>'+parts.slice(1).map(grid=>'<section class="work-section">'+grid+'</section>').join('');});
+ const doc=frame.contentDocument; await doc.fonts.ready;
+ const measure=el=>el.getBoundingClientRect();
+ const output=['width / photo / films / mismatches'];
+ for(const w of [320,375,390,393,402,414,430,440,600]){
+ frame.width=w;
+ await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
+ const photo=doc.querySelector('.studio-entrance'),ref=measure(photo),style=e=>frame.contentWindow.getComputedStyle(e);
+ const cards=[...doc.querySelectorAll('.film-link')];
+ const errors=cards.filter(e=>{const b=measure(e);return Math.abs(b.width-ref.width)>.05||Math.abs(b.height-ref.height)>.05||b.x!==ref.x||style(e).borderRadius!==style(photo).borderRadius});
+ if(Math.abs(ref.width/ref.height-1.2)>.001||ref.x!==20)output.push('photo mismatch');
+ output.push(w+' / '+ref.width+' x '+ref.height.toFixed(2)+' / '+cards.length+' / '+errors.length);
+ }
+ frame.width=440;document.querySelector('pre').textContent=output.join('\n')+'\nDone';
+})().catch(err=>document.querySelector('pre').textContent=err.message);
+</script></html>

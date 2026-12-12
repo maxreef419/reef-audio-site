@@ -594,10 +594,30 @@ html[data-motion="focus"] .films>.project.reveal-in>a{animation:film-focus 1.4s 
   to { opacity: 1; transform: translateY(0); }
 }
 
-/* Bound portrait thumbnails to their column, regardless of intrinsic video dimensions. */
+/* The About image and film previews share a single portrait-phone frame.
+   Wider layouts retain the spread grid and the panoramic About crop. */
+.studio-entrance {
+  display: block;
+  grid-column: 1 / -1;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 2.14 / 1;
+  object-fit: cover;
+  object-position: 44% 69%;
+  border-radius: 16px;
+}
+@media (max-width: 900px) {
+  .studio-entrance { aspect-ratio: 16 / 9; }
+}
+@media (max-width: 600px) {
+  :root { --phone-frame: 6 / 5; --phone-radius: 16px; }
+  .studio-entrance { aspect-ratio: var(--phone-frame); border-radius: var(--phone-radius); margin-bottom: 2rem; }
+}
 @media (max-width: 600px) and (orientation: portrait) {
-  .film-spread .project { align-self: start; }
-  .film-spread .film-link { width: 100%; height: auto; aspect-ratio: 1 / 1; }
+  .films { --gap: var(--gallery-space); }
+  .films .project { --film-radius: var(--phone-radius); align-self: start; }
+  .films .film-link { width: 100%; height: auto; aspect-ratio: var(--phone-frame); }
+  .films > .project .film-info { padding-bottom: 0; }
 }
 /* A single fixed rounded boundary for the loop, poster and caption.
    Keep the inner layer unclipped after the reveal. Group Safari's video
