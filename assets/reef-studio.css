@@ -64,15 +64,13 @@ header{position:absolute;inset:0 0 auto;display:flex;align-items:center;justify-
 @media (min-width: 601px) and (hover: hover) and (pointer: fine) {
   .films--selected { --gap:10px; grid-template-columns:repeat(6,minmax(0,1fr)); }
   .films--selected .project { grid-column:span 3; }
-  .films--selected :is(.spread-dialogue,.spread-portrait) > .project { grid-column:span 2; }
-  .films--selected .spread-opening > .project,
-  .films--selected .spread-portrait > .project:where(:nth-child(2)) {
+  .films--selected .project:where([data-desktop="small"]) { grid-column:span 2; }
+  .films--selected .project:where([data-desktop="large"]) {
     grid-column:span 4;
     grid-row:span 2;
   }
 }
-/* Each desktop row pairs equal-height frames. Mobile and filtered grids
-   flow through the spread wrappers in the original project order. */
+/* Desktop archive rows pair equal-height frames. Portrait phones keep source order. */
 @media (min-width: 801px) and (hover: hover) and (pointer: fine) {
   .work-section:not(.filtered-work) .films--archive {
     grid-template-columns: minmax(0, 1fr);
@@ -521,6 +519,38 @@ html[data-motion="focus"] .project.reveal-in>a{animation:film-focus 1.4s var(--e
 .filtered-work .films{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:var(--gap)}
 .filtered-work .film-spread:not([hidden]){display:contents}
 .filtered-work .films .project{grid-area:auto;height:auto}
+
+/* Landscape phones use the full-width cuts, including on touch-only Safari.
+   Keep captions below the images and let each row size itself to its content. */
+@media (orientation: landscape) and (min-width: 540px) and (pointer: coarse),
+       (orientation: landscape) and (min-width: 540px) and (hover: none),
+       (orientation: landscape) and (min-width: 540px) and (max-width: 1000px) and (max-height: 550px) {
+  .work-section :is(.films--selected, .films--archive) {
+    --gap: clamp(8px, 1.2vw, 14px);
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: var(--gap);
+  }
+  .work-section :is(.films--selected, .films--archive) > .film-spread:not([hidden]) {
+    display: flex;
+    gap: var(--gap);
+  }
+  .film-spread > .project { flex: 9 1 0; }
+  .spread-wide-left > .project:first-child,
+  .spread-wide-right > .project:last-child {
+    flex-grow: 16;
+  }
+  .spread-wide-left > .project:first-child > .film-link,
+  .spread-wide-right > .project:last-child > .film-link {
+    aspect-ratio: 16 / 9;
+  }
+  .film-spread .film-info { padding: 7px 0 6px; }
+  .film-spread .film-info h3 { font-size: clamp(15px, 2vw, 19px); }
+  /* A lone result inside a filtered row should not become a screen-wide square. */
+  .filtered-work .film-spread:not(:has(.project:not([hidden]) ~ .project:not([hidden]))) > .project {
+    max-width: calc((100% - var(--gap)) / 2);
+  }
+}
+
 header.floating-nav{position:fixed;inset:0 0 auto;z-index:50;align-items:center;padding:calc(8px + env(safe-area-inset-top)) var(--pad) 8px;background:linear-gradient(to bottom,rgba(12,12,12,.56),rgba(12,12,12,.26) 60%,transparent);pointer-events:none}
 header.floating-nav :is(a,button){pointer-events:auto}
 html:has(header.floating-nav){scroll-padding-top:78px}
