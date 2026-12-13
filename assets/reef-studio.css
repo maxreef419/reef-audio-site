@@ -582,19 +582,26 @@ header{padding:calc(18px + env(safe-area-inset-top)) var(--pad) 0}
     }
   }
 }
-/* Reveal the complete card as one layer, with the same timing on every screen.
-   Keep the final state free of transforms and clipping animations. */
+/* Reveal the poster, loop and title together inside the fixed rounded link.
+   Only clip during entry, so Safari keeps the original mask after playback starts. */
 @media (prefers-reduced-motion: no-preference) {
   html:is(.reveal-pending,.reveal-ready) .film-spread .project:not(.reveal-in):not(:focus-within) {
     opacity: 0;
   }
-  .film-spread .project.revealing {
-    animation: uncover-film 760ms cubic-bezier(.22,.68,.2,1) backwards;
+  .film-spread .project.revealing .film-media {
+    animation: uncover-film 950ms cubic-bezier(.33,0,.18,1) backwards;
+  }
+  .film-spread .project.revealing .film-info {
+    animation: film-details-in 320ms ease-out 430ms backwards;
   }
 }
 @keyframes uncover-film {
-  from { opacity: 0; transform: translateY(18px); }
-  to { opacity: 1; transform: translateY(0); }
+  from { clip-path: inset(100% 0 0 0 round var(--film-radius)); }
+  to { clip-path: inset(0 0 0 0 round var(--film-radius)); }
+}
+@keyframes film-details-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 
 /* The About image and film previews share a single portrait-phone frame.
