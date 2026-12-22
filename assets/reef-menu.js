@@ -33,7 +33,7 @@
     syncExpanded(false);
     if (restoreFocus) origin?.focus({ preventScroll: true });
   });
-  const desktop = matchMedia('(min-width: 801px)');
+  const desktop = matchMedia('(min-width: 744px) and (min-height: 551px), (min-width: 1001px)');
   desktop.addEventListener('change', event => {
     if (!event.matches || !menu.open) return;
     restoreFocus = false;

@@ -202,16 +202,13 @@ html[data-motion="focus"] .films>.project.reveal-in>a{animation:film-focus 1.4s 
 
 @media(min-width:601px) and (max-width:900px){header{gap:16px}.nav{gap:18px}}
 @media(max-width:900px){.services,.studio{scroll-margin-top:24px}}
-@media(max-width:800px){
+@media(max-width:743px){
  .nav .brief{display:none}.menu-ready .nav .brief{display:inline-flex}.menu-ready .nav>a:not(.brief){display:none}
  .menu-ready .menu-trigger{display:inline-flex;align-items:center;justify-content:center;order:-1;min-height:44px;width:44px;padding:0}.menu-trigger svg{width:24px;height:24px}
 }
-/* Keep the section aligned with the gallery in phone landscape and on tablets.
-   Wide touch screens include iPads with an attached trackpad. */
-@media (max-width: 800px),
-       (max-width: 1024px) and (orientation: portrait),
-       (max-width: 1000px) and (max-height: 550px) and (orientation: landscape),
-       (max-width: 1376px) and (any-pointer: coarse) {
+/* Stack Services on narrow screens and landscape phones. */
+@media (max-width: 743px),
+       (max-width: 1000px) and (max-height: 550px) and (orientation: landscape) {
   .services {
     grid-template-columns: minmax(0, 1fr);
     gap: 36px;
@@ -322,7 +319,7 @@ header{padding:calc(18px + env(safe-area-inset-top)) var(--pad) 0}
  .project .film-info.awaiting-entry,.project.awaiting-entry{visibility:hidden}
  .project:focus-within .awaiting-entry{visibility:visible}
 }
-@media(max-width:800px),(orientation:landscape) and (max-height:550px) and (max-width:1000px){
+@media(max-width:743px),(orientation:landscape) and (max-height:550px) and (max-width:1000px){
  .menu-ready header .menu-trigger{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:grid;place-items:center;width:44px;height:44px;min-height:44px;padding:0;border:0;border-radius:50%;background:rgba(80,80,80,.3);color:white;backdrop-filter:blur(8px)}
  .menu-ready header .menu-trigger svg{width:25px;height:25px}
 }
@@ -415,7 +412,7 @@ header{padding:calc(18px + env(safe-area-inset-top)) var(--pad) 0}
  .hero-line:nth-child(3){--entry-delay:.70s}
  .hero-description{--entry-delay:.85s}
 }
-@media(max-width:800px),(orientation:landscape) and (max-height:550px) and (max-width:1000px){
+@media(max-width:743px),(orientation:landscape) and (max-height:550px) and (max-width:1000px){
  .menu-ready header{display:grid;grid-template-columns:1fr 44px 1fr;align-items:center;gap:0}
  .menu-ready header .brand{grid-area:1/1;justify-self:start;transform:none}
  .menu-ready header .nav{display:contents}
@@ -795,7 +792,7 @@ html:has(.film-spread) { scroll-padding-top: calc(76px + env(safe-area-inset-top
   }
 }
 
-@media (min-width: 901px), (hover: hover) and (pointer: fine) {
+@media (min-width: 744px) and (min-height: 551px), (min-width: 901px), (hover: hover) and (pointer: fine) {
   #work.film-head > a {
     gap: 10px;
     font: 500 15px / 1.25 var(--font);
@@ -903,10 +900,29 @@ html:has(.film-spread) { scroll-padding-top: calc(76px + env(safe-area-inset-top
   text-wrap: balance;
 }
 
-@media (min-width: 901px) and (hover: hover) and (pointer: fine) and ((min-height: 551px) or (min-width: 1001px)) {
+/* Use the space available for the gallery, regardless of the pointing device. */
+@media (min-width: 744px) and (min-height: 551px), (min-width: 1001px) {
   :root { --desktop-inset: max(36px + 4.2vw, (100vw - 1680px) / 2); }
   body:has(.films--uniform), .services, .site-footer { --pad: var(--desktop-inset); }
   html:has(.services) { scroll-padding-top: 68px; }
+
+  @media (max-width: 900px) {
+    :root { --desktop-inset: 4.2vw; --gallery-space: 18px; }
+    .project-filters :is(button, a) { padding-inline: 8px; }
+  }
+
+  /* The panda sits one quarter of the way across the photograph.
+     Align that point with the centre of the tablet, even after rotation. */
+  @media (any-pointer: coarse) and (max-width: 1376px) {
+    .hero > img {
+      width: 200%;
+      object-position: 25% 16%;
+    }
+    .hero::after {
+      background: linear-gradient(0deg, #0009, rgba(0,0,0,.32) 38%, transparent 65%, #0009);
+    }
+    .hero-copy { bottom: 12%; }
+  }
 
   /* Keep each pair aligned, including after a filter change. */
   #work.film-head {
@@ -963,6 +979,7 @@ html:has(.film-spread) { scroll-padding-top: calc(76px + env(safe-area-inset-top
   }
 
   /* Keep only the brand visible while the poster and loop zoom. */
+  .films--uniform .film-info { display: none; }
   .films--uniform .film-link .caption {
     opacity: 1;
     transition: none;
@@ -973,7 +990,7 @@ html:has(.film-spread) { scroll-padding-top: calc(76px + env(safe-area-inset-top
     transition: none;
   }
   .films--uniform .caption-line h3 { font-weight: 500; }
-  @media (prefers-reduced-motion: no-preference) {
+  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
     .films--uniform .film-media > :is(img, video) {
       transition: transform 650ms var(--ease);
     }
