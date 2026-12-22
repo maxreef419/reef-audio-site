@@ -962,7 +962,7 @@ html:has(.film-spread) { scroll-padding-top: calc(76px + env(safe-area-inset-top
     transform: translate(2px, -2px);
   }
 
-  /* Keep the title anchored while only the poster and loop zoom. */
+  /* Keep only the brand visible while the poster and loop zoom. */
   .films--uniform .film-link .caption {
     opacity: 1;
     transition: none;
@@ -972,19 +972,7 @@ html:has(.film-spread) { scroll-padding-top: calc(76px + env(safe-area-inset-top
     transform: none;
     transition: none;
   }
-  .films--uniform .film-link .caption-line {
-    display: grid;
-    justify-items: start;
-    gap: .24em;
-    text-wrap: balance;
-  }
   .films--uniform .caption-line h3 { font-weight: 500; }
-  .films--uniform .caption-line .campaign {
-    display: block;
-    font-size: .64em;
-    letter-spacing: -.02em;
-    line-height: 1.2;
-  }
   @media (prefers-reduced-motion: no-preference) {
     .films--uniform .film-media > :is(img, video) {
       transition: transform 650ms var(--ease);
