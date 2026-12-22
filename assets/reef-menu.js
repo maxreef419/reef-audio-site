@@ -45,20 +45,42 @@
 (() => {
   const header = document.querySelector('header');
   const hero = header.closest('.hero');
-  const anchor = document.createComment('header');
-  header.before(anchor);
+  const logo = header.querySelector('.brand img');
+
+  // Keep the header outside the clipped hero for the entire visit.
+  document.querySelector('main').before(header);
+  header.classList.add('floating-nav');
+  let boundary;
+  let scrolled = false;
+  let compact = false;
+
   function positionHeader() {
-    const floating = scrollY > 32;
-    // Keep the hero visible until the header reaches the next section.
-    const solid = floating && (!hero || hero.getBoundingClientRect().bottom <= header.offsetHeight);
-    header.classList.toggle('over-content', solid);
-    if (floating === header.classList.contains('floating-nav')) return;
-    header.classList.toggle('floating-nav', floating);
-    if (floating) document.body.prepend(header);
-    else anchor.after(header);
+    const y = window.scrollY;
+    // Leave a small dead band for touch bounce and changes of direction.
+    const nextScrolled = y > (scrolled ? 4 : 20);
+    const nextCompact = nextScrolled && (!hero || y >= boundary - (compact ? 12 : 0));
+    if (nextScrolled === scrolled && nextCompact === compact) return;
+    scrolled = nextScrolled;
+    compact = nextCompact;
+    header.classList.toggle('scrolled', scrolled);
+    header.classList.toggle('over-content', compact);
   }
-  addEventListener('scroll', positionHeader, {passive:true});
-  addEventListener('pageshow', positionHeader);
-  addEventListener('resize', positionHeader, { passive: true });
-  positionHeader();
+
+  function measure() {
+    // Layout sizes stay constant while the logo and header are transformed.
+    const { width, height } = getComputedStyle(logo);
+    const scale = Math.min(1, 120 / parseFloat(width));
+    const rise = parseFloat(height) * (1 - scale) / 2;
+    if (hero) boundary = hero.offsetHeight - header.offsetHeight;
+    header.style.setProperty('--logo-scale', scale);
+    header.style.setProperty('--nav-rise', rise + 'px');
+    positionHeader();
+  }
+
+  measure();
+  const sizes = new ResizeObserver(measure);
+  sizes.observe(header);
+  if (hero) sizes.observe(hero);
+  addEventListener('scroll', positionHeader, { passive: true });
+  addEventListener('pageshow', measure);
 })();
