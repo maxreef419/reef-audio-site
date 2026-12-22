@@ -881,3 +881,185 @@ html:has(.film-spread) { scroll-padding-top: calc(76px + env(safe-area-inset-top
   .studio--standalone h2 { margin: 1.4em 0 .65em; }
   .studio--standalone h1 { margin-bottom: 1em; }
 }
+
+/* The small-screen selection expands independently of the category filters. */
+.work-section:not(.filtered-work) .films--selected[data-collapsed] [data-more-spread],
+.more-work-archive,
+.films--selected .campaign,
+.services-about svg,
+.services-photo,
+.services-intro-archive {
+  display: none;
+}
+.services-copy { display: contents; }
+.services-intro {
+  grid-column: 1 / -1;
+  margin: 0;
+  max-width: 62ch;
+  font-size: calc(var(--type-body) + .125rem);
+  line-height: 1.32;
+  letter-spacing: -.02em;
+  color: var(--fg);
+  text-wrap: balance;
+}
+
+@media (min-width: 901px) and (hover: hover) and (pointer: fine) and ((min-height: 551px) or (min-width: 1001px)) {
+  :root { --desktop-inset: max(36px + 4.2vw, (100vw - 1680px) / 2); }
+  body:has(.films--selected), .services, .site-footer { --pad: var(--desktop-inset); }
+  html:has(.services) { scroll-padding-top: 68px; }
+
+  /* Keep each pair aligned, including after a filter change. */
+  #work.film-head {
+    padding-block: clamp(40px, 4vw, 72px) 24px;
+  }
+  .work-section:has(.films--selected) {
+    padding-bottom: 0;
+  }
+  .work-section:has(.films--selected) .project-filters {
+    margin-bottom: clamp(32px, 3.35vw, 60px);
+  }
+  .work-section:not(.filtered-work) .films.films--selected {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .work-section:not(.filtered-work) .films--selected .film-spread,
+  .work-section:not(.filtered-work) .films--selected[data-collapsed] [data-more-spread] {
+    display: contents;
+  }
+  .work-section:not(.filtered-work) .films--selected .film-spread .project[data-width] {
+    grid-column: auto;
+  }
+  .work-section .films--selected .film-spread .film-link {
+    height: auto;
+    aspect-ratio: 4 / 3;
+  }
+  .more-work-row { padding-block: clamp(32px, 3vw, 56px) 12px; }
+  .more-work[aria-controls="film-grid"] { display: none; }
+  .more-work-archive, .services-about {
+    display: inline-flex;
+    background: transparent;
+    padding: 0;
+    gap: 10px;
+    font-size: clamp(16px, 1.25vw, 20px);
+    color: var(--fg);
+    transition: color .25s ease;
+  }
+  :is(.services-about, .more-work-archive) svg {
+    display: block;
+    width: 1.1em;
+    height: 1.1em;
+    transition: transform .25s var(--ease);
+  }
+  :is(.services-about, .more-work-archive):hover {
+    background: transparent;
+    color: var(--blue);
+  }
+  :is(.services-about, .more-work-archive):hover svg {
+    transform: translate(2px, -2px);
+  }
+
+  .films--selected .film-link .caption {
+    inset: 0;
+    display: grid;
+    place-items: center;
+    padding: var(--gallery-space);
+    text-align: center;
+    font-size: clamp(1.625rem, 2vw, 2.25rem);
+    text-shadow: 0 1px 5px #0009, 0 2px 18px #0007;
+  }
+  .films--selected .caption-title-mask {
+    overflow: visible;
+  }
+  .films--selected .film-link .caption-line {
+    display: grid;
+    justify-items: center;
+    gap: .24em;
+    text-wrap: balance;
+  }
+  .films--selected .caption-line h3 { font-weight: 500; }
+  .films--selected .caption-line .campaign {
+    display: block;
+    font-size: .64em;
+    letter-spacing: -.02em;
+    line-height: 1.2;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .films--selected .film-media > :is(img, video) {
+      transition: transform 650ms var(--ease);
+    }
+    .films--selected .film-link:is(:hover, :focus-visible) .film-media > :is(img, video) {
+      transform: scale(1.045);
+    }
+  }
+
+  /* Services follows the same two columns as the selected films. */
+  .services {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    gap: var(--gallery-space);
+    padding-block: clamp(72px, 7vw, 120px);
+    scroll-margin-top: 0;
+  }
+  .services-copy {
+    display: block;
+    padding-right: 5%;
+  }
+  .services-intro,
+  .services-list h3 {
+    display: block;
+    margin: 0;
+    font: 400 clamp(18px, 1.4vw, 24px) / 1.36 var(--font);
+    letter-spacing: -.02em;
+    text-wrap: pretty;
+  }
+  .services-intro { max-width: 54ch; }
+  .services h2 {
+    margin: clamp(36px, 3.8vw, 68px) 0 .45em;
+    font-size: var(--type-section);
+    line-height: 1.1;
+    letter-spacing: -.032em;
+  }
+  .services-list { gap: 0; }
+  .services-list p { display: none; }
+  .services .services-action {
+    justify-self: start;
+    padding-top: clamp(28px, 3vw, 48px);
+  }
+  .services-photo {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1;
+    object-fit: cover;
+    object-position: 44% center;
+    border-radius: 8px;
+  }
+
+  /* Place the credit on the page axis regardless of the logo width. */
+  .site-footer {
+    --type-display: clamp(38px, min(4.3vw, 6.8svh), 62px);
+  }
+  .footer-location { display: none; }
+  .footer-bottom {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    bottom: clamp(28px, 4.2vw - 12px, 7svh);
+    padding-top: 0;
+  }
+  .footer-brand { gap: clamp(16px, 1.5vw, 24px); }
+  .footer-brand img { width: clamp(100px, 9vw, 150px); }
+  .footer-brand > span { font-size: clamp(12px, 1vw, 15px); }
+  .footer-copyright {
+    padding: 0;
+    color: var(--fg);
+    font-size: clamp(16px, 1.25vw, 19.2px);
+    letter-spacing: -.02em;
+  }
+  .footer-bottom .social {
+    justify-self: end;
+    gap: 9px;
+    margin-right: -8px;
+  }
+  .footer-bottom .social svg { width: 30px; height: 30px; }
+  .footer-bottom .social a[aria-label="Instagram"] svg { width: 28px; height: 28px; }
+}

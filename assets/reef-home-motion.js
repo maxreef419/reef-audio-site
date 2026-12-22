@@ -38,13 +38,12 @@
     scheduleParallax();
   }
 
-  const more = document.querySelector('.more-work');
+  const more = document.querySelector('.more-work[aria-controls="film-grid"]');
   more.addEventListener('click', event => {
     if (more.getAttribute('aria-expanded') === 'true' || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
     const revealed = [...grid.querySelectorAll('[data-more]')];
-    grid.querySelectorAll('[data-more-spread]').forEach(spread => { spread.hidden = false; });
-    revealed.forEach(card => { card.hidden = false; });
+    grid.removeAttribute('data-collapsed');
     more.textContent = 'All work';
     more.href = '/work/#more-work';
     more.setAttribute('aria-expanded', 'true');

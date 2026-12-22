@@ -90,7 +90,7 @@
     const card = event.target.closest('.project');
     if (card && event.target.matches(':focus-visible')) show(groups.get(card) || [card], false);
   });
-  new MutationObserver(schedule).observe(section, {subtree: true, attributes: true, attributeFilter: ['hidden']});
+  new MutationObserver(schedule).observe(section, {subtree: true, attributes: true, attributeFilter: ['hidden', 'data-collapsed']});
   let width = innerWidth;
   addEventListener('resize', () => {
     if (innerWidth !== width) { width = innerWidth; schedule(); }
